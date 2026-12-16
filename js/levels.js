@@ -2,13 +2,18 @@
    Legend:
      # wall        . floor       P player start   X exit
      * diamond     T treasure (+3 diamonds)        + heart
+     U ultimate diamond (boss reward)
      K gold key    D gold door   k silver key     d silver door
      O pushable block            _ floor switch   G switch gate
+     S ancient switch (boss arena - light both to expose the weak point)
      ! spikes      F fire trap   r falling-rock trap
+     A swinging axe              p poison plant   L lava
      ~ water (push a block in to fill it)
      B collapsing bridge         H hidden passage (looks like a cracked wall)
-   Every level below was verified completable by an automated solver
-   (see tests/level-solver.test.js). */
+   Enemy definitions may carry a type: "troll" (Jungle Troll mini-boss),
+   "platform" (moving stone platform trap), or none (patrol enemy).
+   Levels 1-10 are verified completable by an automated solver
+   (see tests/run-tests.js); level 11 is the scripted boss arena. */
 "use strict";
 const LEVELS = [
   {
@@ -58,7 +63,7 @@ const LEVELS = [
     "world": "World 1 \u00b7 Jungle Temple",
     "theme": "jungle",
     "required": 7,
-    "hint": "Old bridges collapse behind you. There is always another way back.",
+    "hint": "Old bridges collapse behind you. Beware the Jungle Troll \u2014 bait its smash, then strike while it is stunned (Space)!",
     "enemies": [
       {
         "path": [
@@ -69,6 +74,20 @@ const LEVELS = [
           [
             12,
             5
+          ]
+        ],
+        "speed": 1.0
+      },
+      {
+        "type": "troll",
+        "path": [
+          [
+            10,
+            8
+          ],
+          [
+            12,
+            8
           ]
         ],
         "speed": 1.0
@@ -149,7 +168,7 @@ const LEVELS = [
     "world": "World 2 \u00b7 Underground Cave",
     "theme": "cave",
     "required": 7,
-    "hint": "Cross the water, find the key, and check the cracked wall in the south-west.",
+    "hint": "Cross the water, find the key, and mind the swinging axe and poison plants. Check the cracked wall!",
     "enemies": [
       {
         "path": [
@@ -169,12 +188,12 @@ const LEVELS = [
       "###############",
       "#P.*........K.#",
       "#..##..*......#",
-      "#....!..F...*.#",
+      "#....!.AF...*.#",
       "#.....*.......#",
       "#~~~B~~~~~~B~~#",
       "#.........#..*#",
       "#..*...!..#.*.#",
-      "#H#...*...D...#",
+      "#H#..p*...D...#",
       "#T#.....*.#..X#",
       "###############"
     ]
@@ -184,7 +203,7 @@ const LEVELS = [
     "world": "World 3 \u00b7 Ancient Ruins",
     "theme": "ruins",
     "required": 7,
-    "hint": "Gold key first, then silver. Each key opens only its own door.",
+    "hint": "Gold key first, then silver. Watch the moving stone platform in the middle chamber!",
     "enemies": [
       {
         "path": [
@@ -198,6 +217,20 @@ const LEVELS = [
           ]
         ],
         "speed": 1.1
+      },
+      {
+        "type": "platform",
+        "path": [
+          [
+            6,
+            3
+          ],
+          [
+            8,
+            3
+          ]
+        ],
+        "speed": 1.3
       }
     ],
     "map": [
@@ -253,7 +286,7 @@ const LEVELS = [
       "#P.*.....#.*..#",
       "#.....*..G..k.#",
       "#..##....#...*#",
-      "#........#....#",
+      "#.p...A..#....#",
       "#....*F..##d###",
       "#.*...F..#....#",
       "#....!...#*...#",
@@ -289,9 +322,9 @@ const LEVELS = [
       "#..*...~.*.H..#",
       "#....O.~...#..#",
       "#......~.r.####",
-      "#.*.!..~....*.#",
+      "#.*.!..~.A..*.#",
       "#....*.~.*..r*#",
-      "#......~..#####",
+      "#...p..~..#####",
       "#..O...~.!D.*.#",
       "#.K....~..#..X#",
       "###############"
@@ -329,6 +362,20 @@ const LEVELS = [
           ]
         ],
         "speed": 1.1
+      },
+      {
+        "type": "troll",
+        "path": [
+          [
+            7,
+            9
+          ],
+          [
+            9,
+            9
+          ]
+        ],
+        "speed": 1.1
       }
     ],
     "map": [
@@ -342,6 +389,28 @@ const LEVELS = [
       "#...*#.....*..#",
       "#.*..#F..!....#",
       "#P...#*..+..k.#",
+      "###############"
+    ]
+  },
+  {
+    "name": "The Ancient Guardian",
+    "world": "World 3 \u00b7 Ancient Ruins \u2014 Final Boss",
+    "theme": "ruins",
+    "required": 0,
+    "hint": "Light both ancient switches to expose the Guardian's weak point, then strike it (Space). Space also hops over shockwaves!",
+    "boss": true,
+    "enemies": [],
+    "map": [
+      "###############",
+      "#.....#U#.....#",
+      "#.....#G#.....#",
+      "#..#.......#..#",
+      "#.....*.*.....#",
+      "#.S...###...S.#",
+      "#..#.......#..#",
+      "#....L...L....#",
+      "#..#.......#..#",
+      "#......P......#",
       "###############"
     ]
   }

@@ -35,6 +35,7 @@ const JTQCollision = (() => {
   function playerBlockReason(state, x, y) {
     if (!inBounds(state, x, y)) return "wall";
     if (state.collapsed.has(key(x, y))) return "pit";
+    if (state.rubble && state.rubble.has(key(x, y))) return "rubble";
     const t = tileAt(state, x, y);
     switch (t) {
       case "#": return "wall";

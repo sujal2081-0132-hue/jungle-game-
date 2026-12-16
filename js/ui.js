@@ -28,11 +28,18 @@ const JTQUI = (() => {
     bannerTimer = setTimeout(() => el.classList.remove("visible"), 3000);
   }
 
+  let lastDiamonds = null;
   function updateHUD(state, level, levelIndex) {
     $("hud-level").textContent = "Level " + (levelIndex + 1) + " · " + level.name;
     const dia = $("hud-diamonds");
     dia.textContent = "💎 " + state.diamonds + " / " + state.required;
     dia.classList.toggle("ready", state.diamonds >= state.required);
+    if (lastDiamonds !== null && state.diamonds > lastDiamonds) {
+      dia.classList.remove("pop");
+      void dia.offsetWidth; // restart the animation
+      dia.classList.add("pop");
+    }
+    lastDiamonds = state.diamonds;
     $("hud-keys").textContent =
       "🗝️ " + state.goldKeys + (state.silverKeys ? "   🔑 " + state.silverKeys : "");
     let hearts = "";
@@ -69,6 +76,7 @@ const JTQUI = (() => {
       meta.className = "level-meta";
       meta.textContent = locked ? "Locked"
         : done ? "✓ Done" + (best ? " · 💎 " + best : "")
+        : level.boss ? "🗿 Final boss battle!"
         : "💎 " + level.required + " needed";
       btn.append(num, name, meta);
       if (!locked) btn.addEventListener("click", () => { btn.blur(); onPick(i); });
@@ -76,13 +84,23 @@ const JTQUI = (() => {
     });
   }
 
+  function showBossBar(boss) {
+    const bar = $("boss-bar");
+    if (!boss) { bar.classList.remove("visible"); return; }
+    $("boss-name").textContent = boss.name;
+    $("boss-health-fill").style.width =
+      Math.max(0, boss.health / boss.maxHealth * 100) + "%";
+    bar.classList.add("visible");
+  }
+  function hideBossBar() { $("boss-bar").classList.remove("visible"); }
+
   function refreshMenu(save, totalLevels) {
     const doneCount = Object.keys(save.completed).length;
     $("menu-progress").textContent = doneCount
       ? "Progress: " + doneCount + " / " + totalLevels + " levels completed"
-      : "10 levels · 3 worlds · countless diamonds";
+      : totalLevels + " levels · 3 worlds · a troll & a boss";
     $("btn-continue").disabled = save.unlocked <= 1 && doneCount === 0;
   }
 
-  return { $, showScreen, toast, banner, updateHUD, buildLevelSelect, refreshMenu };
+  return { $, showScreen, toast, banner, updateHUD, buildLevelSelect, refreshMenu, showBossBar, hideBossBar };
 })();

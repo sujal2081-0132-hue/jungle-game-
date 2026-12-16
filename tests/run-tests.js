@@ -13,6 +13,7 @@ const Player = require("../js/player.js");
 const Collectibles = require("../js/collectibles.js");
 const Traps = require("../js/traps.js");
 const Enemies = require("../js/enemies.js");
+const Boss = require("../js/boss.js");
 const Storage = require("../js/storage.js");
 
 let passed = 0;
@@ -24,12 +25,13 @@ function check(name, fn) {
 
 /* ---------------- Level structure ---------------- */
 console.log("Level structure:");
-check("exactly 10 levels across 3 worlds/themes", () => {
-  assert.strictEqual(LEVELS.length, 10);
+check("exactly 11 levels across 3 worlds/themes + boss arena", () => {
+  assert.strictEqual(LEVELS.length, 11);
   const themes = LEVELS.map(l => l.theme);
   assert.deepStrictEqual(themes,
     ["jungle", "jungle", "jungle", "cave", "cave", "cave",
-     "ruins", "ruins", "ruins", "ruins"]);
+     "ruins", "ruins", "ruins", "ruins", "ruins"]);
+  assert.strictEqual(LEVELS[10].boss, true, "final level is the boss arena");
 });
 
 LEVELS.forEach((level, i) => {
@@ -39,17 +41,24 @@ LEVELS.forEach((level, i) => {
     rows.forEach(r => assert.strictEqual(r.length, 15, "row width: " + r));
     const flat = rows.join("");
     assert.strictEqual((flat.match(/P/g) || []).length, 1, "one player start");
-    assert.strictEqual((flat.match(/X/g) || []).length, 1, "one exit");
+    if (level.boss) {
+      assert.strictEqual((flat.match(/U/g) || []).length, 1, "ultimate diamond");
+      assert.strictEqual((flat.match(/S/g) || []).length, 2, "two ancient switches");
+      assert.ok(flat.includes("G"), "treasure door gate");
+      assert.ok(flat.includes("L"), "lava in the arena");
+    } else {
+      assert.strictEqual((flat.match(/X/g) || []).length, 1, "one exit");
+    }
     const total = (flat.match(/\*/g) || []).length +
                   3 * (flat.match(/T/g) || []).length;
     assert.ok(level.required <= total,
       "required " + level.required + " <= total diamonds " + total);
-    assert.ok(level.required >= 5, "meaningful diamond requirement");
+    if (!level.boss) assert.ok(level.required >= 5, "meaningful diamond requirement");
     // every door colour present has at least one matching key
     if (flat.includes("D")) assert.ok(flat.includes("K"), "gold door needs gold key");
     if (flat.includes("d")) assert.ok(flat.includes("k"), "silver door needs silver key");
-    // gates need a switch and a block
-    if (flat.includes("G")) {
+    // gates need a switch and a block (boss gate opens on boss defeat)
+    if (flat.includes("G") && !level.boss) {
       assert.ok(flat.includes("_"), "gate needs a switch");
       assert.ok(flat.includes("O"), "gate needs a pushable block");
     }
@@ -199,7 +208,7 @@ function solve(level) {
 }
 
 console.log("\nLevel solvability (automated solver):");
-LEVELS.forEach((level, i) => {
+LEVELS.slice(0, 10).forEach((level, i) => {
   check("level " + (i + 1) + " (" + level.name + ") is completable", () => {
     const sol = solve(level);
     assert.ok(sol, "solver found a solution");
@@ -404,5 +413,188 @@ check("save system round-trips progress and settings", () => {
   const fresh = Storage.reset();
   assert.strictEqual(fresh.unlocked, 1);
 });
+
+
+/* ---------------- Upgrade: troll, new traps, boss ---------------- */
+console.log("\nUpgrade mechanics:");
+
+check("axe and poison traps cycle with warning phases", () => {
+  let axeDanger = false, axeSafe = false;
+  let poisonWarn = false, poisonBurst = false, poisonIdle = false;
+  for (let t = 0; t < 8000; t += 40) {
+    if (Traps.axeDanger(t, 2, 2)) axeDanger = true; else axeSafe = true;
+    const ph = Traps.poisonPhase(t, 2, 2).phase;
+    if (ph === "warn") poisonWarn = true;
+    if (ph === "burst") poisonBurst = true;
+    if (ph === "idle") poisonIdle = true;
+  }
+  assert.ok(axeDanger && axeSafe);
+  assert.ok(poisonWarn && poisonBurst && poisonIdle);
+});
+
+check("ultimate diamond pickup", () => {
+  const s = Player.createState(makeLevel([
+    "######",
+    "#P.U.#",
+    "######"
+  ], 0), 0);
+  Player.tryMove(s, "right");
+  Player.tryMove(s, "right");
+  const ev = Collectibles.checkPickup(s);
+  assert.strictEqual(ev.type, "ultimate");
+  assert.strictEqual(s.diamonds, 5);
+});
+
+check("jungle troll patrols, chases, smashes, stuns and can be defeated", () => {
+  const s = Player.createState(makeLevel([
+    "###########",
+    "#.........#",
+    "#.P.......#",
+    "#.........#",
+    "#.........#",
+    "###########"
+  ], 0), 0);
+  const [troll] = Enemies.create([{ type: "troll", path: [[8, 2], [9, 2]], speed: 1 }]);
+  const events = [];
+  const hooks = {
+    onTrollNotice: () => events.push("notice"),
+    onTrollSmash: (t, hit) => events.push(hit ? "smash-hit" : "smash"),
+    onTrollStunned: () => events.push("stunned"),
+    onTrollHurt: () => events.push("hurt"),
+    onTrollDefeated: () => events.push("defeated")
+  };
+  // far away: patrols
+  for (let i = 0; i < 30; i++) Enemies.update(troll, 0.1, s, hooks);
+  assert.strictEqual(troll.mode, "patrol");
+  // player approaches: detection + chase
+  s.player.x = 6; s.player.y = 2; s.player.px = 6; s.player.py = 2;
+  for (let i = 0; i < 10 && troll.mode === "patrol"; i++) {
+    Enemies.update(troll, 0.1, s, hooks);
+  }
+  assert.ok(events.includes("notice"), "troll noticed the player");
+  assert.strictEqual(troll.mode, "chase");
+  // chase -> telegraph -> smash -> stunned
+  let guard = 0;
+  while (troll.mode !== "stunned" && guard++ < 300) {
+    Enemies.update(troll, 0.05, s, hooks);
+  }
+  assert.strictEqual(troll.mode, "stunned", "troll stunned after smash");
+  assert.ok(events.some(e => e.startsWith("smash")), "smash happened");
+  assert.strictEqual(Enemies.isDangerous(troll), false, "stunned troll is safe to approach");
+  // strike it three times (with recovery between) to defeat it
+  Enemies.hurtTroll(troll, hooks, "strike");
+  assert.strictEqual(troll.health, 2);
+  for (let i = 0; i < 20; i++) Enemies.update(troll, 0.1, s, hooks);
+  Enemies.hurtTroll(troll, hooks, "strike");
+  for (let i = 0; i < 20; i++) Enemies.update(troll, 0.1, s, hooks);
+  Enemies.hurtTroll(troll, hooks, "strike");
+  assert.strictEqual(troll.mode, "defeated");
+  assert.ok(events.includes("defeated"));
+});
+
+check("troll smashing on a trap tile hurts itself (environmental weakness)", () => {
+  const s = Player.createState(makeLevel([
+    "#########",
+    "#P..!...#",
+    "#.......#",
+    "#########"
+  ], 0), 0);
+  const [troll] = Enemies.create([{ type: "troll", path: [[4, 1], [5, 1]], speed: 1 }]);
+  troll.x = 4; troll.y = 1; troll.px = 4; troll.py = 1; // standing on spikes
+  troll.mode = "telegraph"; troll.modeTimer = 0.01;
+  s.player.x = 3; s.player.y = 1; s.player.px = 3; s.player.py = 1;
+  Enemies.update(troll, 0.05, s, {});
+  assert.strictEqual(troll.health, 2, "trap smash damaged the troll");
+});
+
+check("moving stone platform patrols its path", () => {
+  const [plat] = Enemies.create([{ type: "platform", path: [[1, 1], [4, 1]], speed: 1.3 }]);
+  const s = Player.createState(makeLevel(["######", "#P...#", "######"], 0), 0);
+  for (let i = 0; i < 20; i++) Enemies.update(plat, 0.1, s, {});
+  assert.ok(plat.px > 1.5, "platform moved, px=" + plat.px.toFixed(2));
+});
+
+check("boss: intro, switches expose core, strikes advance phases to defeat", () => {
+  const level = LEVELS[10];
+  const s = Player.createState(level, 10);
+  const boss = Boss.create();
+  s.boss = boss;
+  const events = [];
+  const hooks = {
+    onVulnerable: () => events.push("vulnerable"),
+    onBossHurt: () => events.push("hurt"),
+    onPhaseChange: (b, ph) => events.push("phase" + ph),
+    onBossDefeated: () => events.push("defeated"),
+    onDefeatFinished: () => events.push("finished")
+  };
+  assert.strictEqual(boss.mode, "intro");
+  assert.strictEqual(Boss.phaseOf(boss), 1);
+  for (let i = 0; i < 40; i++) Boss.update(boss, 0.1, s, hooks);
+  assert.strictEqual(boss.mode, "stalk");
+  // striking a shielded boss does nothing
+  assert.strictEqual(Boss.strike(boss, hooks), false);
+  assert.strictEqual(boss.health, 6);
+  // light both switches -> vulnerable -> strike
+  Boss.lightSwitch(boss, 2, 5, hooks);
+  assert.notStrictEqual(boss.mode, "vulnerable");
+  Boss.lightSwitch(boss, 12, 5, hooks);
+  assert.strictEqual(boss.mode, "vulnerable");
+  assert.strictEqual(Boss.strike(boss, hooks), true);
+  assert.strictEqual(boss.health, 4);
+  assert.strictEqual(Boss.phaseOf(boss), 2);
+  // phase 2 + 3 the same way
+  Boss.lightSwitch(boss, 2, 5, hooks);
+  Boss.lightSwitch(boss, 12, 5, hooks);
+  Boss.strike(boss, hooks);
+  assert.strictEqual(boss.health, 2);
+  assert.strictEqual(Boss.phaseOf(boss), 3);
+  Boss.lightSwitch(boss, 2, 5, hooks);
+  Boss.lightSwitch(boss, 12, 5, hooks);
+  Boss.strike(boss, hooks);
+  assert.strictEqual(boss.health, 0);
+  assert.strictEqual(boss.mode, "defeated");
+  for (let i = 0; i < 40; i++) Boss.update(boss, 0.1, s, hooks);
+  assert.strictEqual(boss.mode, "gone");
+  assert.ok(events.includes("defeated") && events.includes("finished"));
+  assert.ok(events.includes("phase2") && events.includes("phase3"));
+});
+
+check("boss attacks: smash telegraph, rocks leave rubble, shockwave ring", () => {
+  const level = LEVELS[10];
+  const s = Player.createState(level, 10);
+  const boss = Boss.create();
+  s.boss = boss;
+  boss.mode = "stalk"; boss.attackCooldown = 0;
+  const seen = [];
+  const hooks = {
+    onTelegraph: (b, kind) => seen.push("telegraph:" + kind),
+    onSmash: () => seen.push("smash"),
+    onRockLand: () => seen.push("rockland"),
+    onShockwave: () => seen.push("shockwave")
+  };
+  // phase 1 smash
+  Boss.update(boss, 0.05, s, hooks);
+  assert.strictEqual(boss.mode, "telegraph");
+  assert.strictEqual(boss.attackKind, "smash");
+  for (let i = 0; i < 60 && boss.mode !== "stalk"; i++) Boss.update(boss, 0.05, s, hooks);
+  assert.ok(seen.includes("smash"));
+  // phase 2 rocks
+  boss.health = 4; boss.attackCooldown = 0;
+  Boss.update(boss, 0.05, s, hooks);
+  assert.strictEqual(boss.attackKind, "rocks");
+  for (let i = 0; i < 120 && boss.mode !== "stalk"; i++) Boss.update(boss, 0.05, s, hooks);
+  assert.ok(seen.includes("rockland"), "rocks landed");
+  assert.ok(s.rubble.size > 0, "landed rocks left rubble obstacles");
+  // phase 3 shockwave
+  boss.health = 2; boss.attackCooldown = 0;
+  Boss.update(boss, 0.05, s, hooks);
+  assert.strictEqual(boss.attackKind, "shockwave");
+  for (let i = 0; i < 60 && !boss.shockwave; i++) Boss.update(boss, 0.05, s, hooks);
+  assert.ok(seen.includes("shockwave"));
+  for (let i = 0; i < 10; i++) Boss.update(boss, 0.05, s, hooks);
+  assert.ok(boss.shockwave && boss.shockwave.radius > 0.4, "ring expanding");
+});
+
+console.log("\nUpgrade checks done.");
 
 console.log("\nAll " + passed + " checks passed ✔");

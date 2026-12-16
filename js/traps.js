@@ -25,6 +25,29 @@ const JTQTraps = (() => {
   }
   const rockDanger = (time, x, y) => rockPhase(time, x, y).phase === "fall";
 
-  return { fireStrength, fireActive, rockPhase, rockDanger };
+  /* Swinging axe: 2.2s pendulum. The blade sweeps through the tile centre
+     twice per cycle; it is dangerous while crossing the middle, and the
+     creaking wind-up at each end is the visible warning. Returns
+     { swing: -1..1 blade position, danger: bool }. */
+  function axePhase(time, x, y) {
+    const t = (time / 1000 + offset(x, y) * 2.2) % 2.2;
+    const swing = Math.sin((t / 2.2) * Math.PI * 2);
+    return { swing, danger: Math.abs(swing) < 0.42 };
+  }
+  const axeDanger = (time, x, y) => axePhase(time, x, y).danger;
+
+  /* Poison plant: 3.2s cycle. Bud swells (warning), then a poison cloud
+     bursts out for ~1s. Returns { phase, progress }. */
+  function poisonPhase(time, x, y) {
+    const t = (time / 1000 + offset(x, y) * 3.2) % 3.2;
+    if (t < 1.9) return { phase: "idle", progress: t / 1.9 };
+    if (t < 2.4) return { phase: "warn", progress: (t - 1.9) / 0.5 };
+    if (t < 3.2) return { phase: "burst", progress: (t - 2.4) / 0.8 };
+    return { phase: "idle", progress: 0 };
+  }
+  const poisonDanger = (time, x, y) => poisonPhase(time, x, y).phase === "burst";
+
+  return { fireStrength, fireActive, rockPhase, rockDanger,
+           axePhase, axeDanger, poisonPhase, poisonDanger };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = JTQTraps;

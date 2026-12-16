@@ -204,3 +204,60 @@ body {
   .overlay { position: fixed; inset: 0; z-index: 50; }
   .panel { max-height: 94vh; }
 }
+
+/* ---------- Upgrade: richer menu, transitions, victory ---------- */
+#screen-menu {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(84, 200, 110, .28), transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(255, 183, 77, .22), transparent 50%),
+    radial-gradient(ellipse at 50% 115%, rgba(84, 224, 255, .18), transparent 55%),
+    rgba(5, 18, 10, .78);
+}
+.menu-panel {
+  position: relative;
+  overflow: hidden;
+}
+.menu-panel::before {
+  content: "💎 ✨ 💎 ✨ 💎";
+  position: absolute;
+  top: 8px; left: 0; right: 0;
+  font-size: .95rem;
+  letter-spacing: 14px;
+  opacity: .5;
+  animation: gem-bob 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.overlay { transition: opacity .28s ease; }
+.overlay .panel { animation: panel-in .32s cubic-bezier(.22, 1.3, .36, 1); }
+@keyframes panel-in {
+  from { transform: translateY(14px) scale(.97); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.btn { position: relative; overflow: hidden; }
+.btn::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform .45s ease;
+  pointer-events: none;
+}
+.btn:hover:not(:disabled)::after { transform: translateX(120%); }
+.victory-panel {
+  border-color: #ffd75e;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 215, 94, .3), transparent 60%),
+    linear-gradient(180deg, rgba(52, 44, 20, .98), rgba(30, 36, 20, .98));
+}
+.victory-title {
+  font-size: clamp(1.7rem, 6vw, 2.4rem) !important;
+  letter-spacing: 2px;
+}
+.victory-line {
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #f3ead2;
+  margin: 6px 0;
+  line-height: 1.45;
+}
+.victory-line.gold { color: #ffd75e; font-size: 1.12rem; text-shadow: 0 0 16px rgba(255,215,94,.55); }

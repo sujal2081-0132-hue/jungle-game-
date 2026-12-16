@@ -25,6 +25,9 @@ const JTQCollectibles = (() => {
       case "k":
         state.collected.add(k); state.silverKeys += 1;
         return { type: "silverKey", amount: 1 };
+      case "U":
+        state.collected.add(k); state.diamonds += 5;
+        return { type: "ultimate", amount: 5 };
       case "+":
         state.collected.add(k);
         state.health = Math.min(state.maxHealth, state.health + 1);

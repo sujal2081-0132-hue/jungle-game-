@@ -11,6 +11,7 @@ const JTQStorage = (() => {
       completed: {},          // levelIndex -> true
       bestDiamonds: {},       // levelIndex -> best diamond count
       currentLevel: 0,        // last level played (0-based) for Continue
+      bossDefeated: false,    // Ancient Guardian beaten
       settings: { sound: true, music: true }
     };
   }
@@ -27,6 +28,7 @@ const JTQStorage = (() => {
         completed: data.completed || {},
         bestDiamonds: data.bestDiamonds || {},
         currentLevel: data.currentLevel || 0,
+        bossDefeated: !!data.bossDefeated,
         settings: Object.assign(base.settings, data.settings || {})
       };
     } catch (e) {

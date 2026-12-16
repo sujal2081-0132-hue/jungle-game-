@@ -36,6 +36,7 @@ const JTQPlayer = (() => {
       openedDoors: new Set(),
       filled: new Set(),
       collapsed: new Set(),
+      rubble: new Set(),       // temporary boss-rock obstacles
       revealed: new Set(),
       gateOpen: false,
       diamonds: 0, goldKeys: 0, silverKeys: 0,
@@ -50,6 +51,7 @@ const JTQPlayer = (() => {
         else if (t === "O") state.blocks.push({ x, y, px: x, py: y });
         else if (t === "*") state.totalDiamonds += 1;
         else if (t === "T") state.totalDiamonds += 3;
+        else if (t === "U") state.totalDiamonds += 5;
       }
     }
     return state;
@@ -111,7 +113,7 @@ const JTQPlayer = (() => {
     }
     if (landed === "X") result.enteredExit = true;
     // Remember the last tile that was safe to stand on (for trap knockback).
-    if (!"!FrB".includes(landed)) state.lastSafe = { x: nx, y: ny };
+    if (!"!FrBApL".includes(landed)) state.lastSafe = { x: nx, y: ny };
     return result;
   }
 

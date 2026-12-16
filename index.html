@@ -35,6 +35,12 @@
     </div>
     <div id="toast" role="status"></div>
 
+    <!-- Boss health bar -->
+    <div id="boss-bar" aria-hidden="true">
+      <div id="boss-name">THE ANCIENT STONE GUARDIAN</div>
+      <div id="boss-health-track"><div id="boss-health-fill"></div></div>
+    </div>
+
     <!-- Main menu -->
     <div class="overlay visible" id="screen-menu">
       <div class="panel menu-panel">
@@ -74,6 +80,9 @@
           <p>🧱 <strong>Secrets:</strong> cracked walls hide passages and treasure rooms. Walk through them!</p>
           <p>⚠️ <strong>Traps:</strong> spikes, fire jets, falling rocks and collapsing bridges cost a heart. Time your crossing.</p>
           <p>🦂 <strong>Enemies:</strong> spiders, bats and scorpions patrol their paths. Touching one costs a heart.</p>
+        <p>👹 <strong>Jungle Troll:</strong> it chases and smashes the ground. Dodge the smash, then strike it with Space while it sits stunned — or bait its smash onto a trap!</p>
+        <p>🪓 <strong>New traps:</strong> swinging axes, poison plants, moving stone platforms and lava. Every trap warns you before it strikes.</p>
+        <p>🗿 <strong>Final boss:</strong> light both ancient switches to expose the Guardian's glowing core, then strike it. Space also hops over its shockwave!</p>
           <p>⏸️ <strong>Pause:</strong> Esc or P &nbsp;·&nbsp; <strong>Restart:</strong> R</p>
         </div>
         <button class="btn back-btn" data-back>← Back</button>
@@ -126,6 +135,21 @@
       </div>
     </div>
 
+    <!-- Victory (boss defeated) -->
+    <div class="overlay" id="screen-victory">
+      <div class="panel victory-panel">
+        <div class="menu-gem">👑</div>
+        <h2 class="victory-title">CONGRATULATIONS!</h2>
+        <p class="victory-line">YOU HAVE DEFEATED THE ANCIENT GUARDIAN!</p>
+        <p class="victory-line gold">THE LOST TREASURE IS YOURS! 💎</p>
+        <p class="complete-stats" id="victory-stats"></p>
+        <nav class="menu-buttons">
+          <button class="btn primary" id="btn-victory-again">▶ Play Again</button>
+          <button class="btn" id="btn-victory-menu">☰ Main Menu</button>
+        </nav>
+      </div>
+    </div>
+
     <!-- Game over -->
     <div class="overlay" id="screen-gameover">
       <div class="panel">
@@ -163,6 +187,7 @@
 <script src="js/collectibles.js"></script>
 <script src="js/traps.js"></script>
 <script src="js/enemies.js"></script>
+<script src="js/boss.js"></script>
 <script src="js/player.js"></script>
 <script src="js/map.js"></script>
 <script src="js/ui.js"></script>
