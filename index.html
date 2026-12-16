@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Jungle Treasure Quest — 2D Adventure Puzzle</title>
+<meta name="description" content="A classic pixel-art adventure puzzle game. Explore jungle temples, caves and ancient ruins, collect diamonds, find keys, push stone blocks and escape!">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<main class="game-shell">
+  <header class="hud">
+    <div class="hud-left">
+      <span id="hud-level">Jungle Treasure Quest</span>
+    </div>
+    <div class="hud-stats">
+      <span id="hud-diamonds" title="Diamonds collected / needed">💎 0 / 0</span>
+      <span id="hud-keys" title="Keys">🗝️ 0</span>
+      <span id="hud-health" title="Health">❤️❤️❤️</span>
+    </div>
+    <div class="hud-actions">
+      <button class="icon-btn" id="btn-restart" title="Restart level (R)" aria-label="Restart level">↻</button>
+      <button class="icon-btn" id="btn-pause" title="Pause (Esc)" aria-label="Pause game">⏸</button>
+      <button class="icon-btn" id="btn-menu" title="Main menu" aria-label="Main menu">☰</button>
+    </div>
+  </header>
+
+  <section class="stage">
+    <canvas id="game" width="720" height="528" aria-label="Game screen"></canvas>
+
+    <div id="level-banner">
+      <div id="banner-title"></div>
+      <div id="banner-subtitle"></div>
+    </div>
+    <div id="toast" role="status"></div>
+
+    <!-- Main menu -->
+    <div class="overlay visible" id="screen-menu">
+      <div class="panel menu-panel">
+        <div class="menu-gem">💎</div>
+        <h1 class="game-title">JUNGLE<br>TREASURE QUEST</h1>
+        <p class="menu-tagline">Explore temples, caves &amp; ruins.<br>Collect diamonds. Escape alive.</p>
+        <nav class="menu-buttons">
+          <button class="btn primary" id="btn-new">▶ New Game</button>
+          <button class="btn" id="btn-continue">⏩ Continue</button>
+          <button class="btn" id="btn-levels">🗺️ Level Select</button>
+          <button class="btn" id="btn-how">❓ How to Play</button>
+          <button class="btn" id="btn-settings">⚙️ Settings</button>
+        </nav>
+        <p class="menu-progress" id="menu-progress"></p>
+      </div>
+    </div>
+
+    <!-- Level select -->
+    <div class="overlay" id="screen-levels">
+      <div class="panel wide-panel">
+        <h2>Select Level</h2>
+        <div id="level-grid"></div>
+        <button class="btn back-btn" data-back>← Back</button>
+      </div>
+    </div>
+
+    <!-- How to play -->
+    <div class="overlay" id="screen-how">
+      <div class="panel wide-panel how-panel">
+        <h2>How to Play</h2>
+        <div class="how-grid">
+          <p>🎯 <strong>Goal:</strong> collect the required 💎 diamonds, then reach the glowing exit.</p>
+          <p>🕹️ <strong>Move:</strong> Arrow keys or WASD. On mobile use the on-screen pad or swipe.</p>
+          <p>✋ <strong>Interact:</strong> Space — examine walls, doors and the exit.</p>
+          <p>🗝️ <strong>Keys:</strong> gold keys open gold doors, silver keys open silver doors.</p>
+          <p>🪨 <strong>Blocks:</strong> walk into a stone block to push it. Push one onto a round switch to open gates, or into water to make a stepping stone.</p>
+          <p>🧱 <strong>Secrets:</strong> cracked walls hide passages and treasure rooms. Walk through them!</p>
+          <p>⚠️ <strong>Traps:</strong> spikes, fire jets, falling rocks and collapsing bridges cost a heart. Time your crossing.</p>
+          <p>🦂 <strong>Enemies:</strong> spiders, bats and scorpions patrol their paths. Touching one costs a heart.</p>
+          <p>⏸️ <strong>Pause:</strong> Esc or P &nbsp;·&nbsp; <strong>Restart:</strong> R</p>
+        </div>
+        <button class="btn back-btn" data-back>← Back</button>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="overlay" id="screen-settings">
+      <div class="panel">
+        <h2>Settings</h2>
+        <div class="setting-row">
+          <span>🔊 Sound effects</span>
+          <button class="btn toggle" id="toggle-sound">On</button>
+        </div>
+        <div class="setting-row">
+          <span>🎵 Background music</span>
+          <button class="btn toggle" id="toggle-music">On</button>
+        </div>
+        <div class="setting-row">
+          <span>🗑️ Saved progress</span>
+          <button class="btn danger" id="btn-reset">Reset</button>
+        </div>
+        <button class="btn back-btn" data-back>← Back</button>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div class="overlay" id="screen-pause">
+      <div class="panel">
+        <h2>⏸ Paused</h2>
+        <nav class="menu-buttons">
+          <button class="btn primary" id="btn-resume">▶ Resume</button>
+          <button class="btn" id="btn-pause-restart">↻ Restart Level</button>
+          <button class="btn" id="btn-pause-menu">☰ Main Menu</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Level complete -->
+    <div class="overlay" id="screen-complete">
+      <div class="panel">
+        <div class="menu-gem">🏆</div>
+        <h2 id="complete-title">Level Complete!</h2>
+        <p class="complete-stats" id="complete-stats"></p>
+        <nav class="menu-buttons">
+          <button class="btn primary" id="btn-next">▶ Next Level</button>
+          <button class="btn" id="btn-replay">↻ Replay</button>
+          <button class="btn" id="btn-complete-menu">☰ Main Menu</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Game over -->
+    <div class="overlay" id="screen-gameover">
+      <div class="panel">
+        <div class="menu-gem">💀</div>
+        <h2>Game Over</h2>
+        <p class="complete-stats" id="gameover-stats">The temple claims another explorer…</p>
+        <nav class="menu-buttons">
+          <button class="btn primary" id="btn-retry">↻ Try Again</button>
+          <button class="btn" id="btn-gameover-menu">☰ Main Menu</button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <section class="touch-controls" aria-label="Touch controls">
+    <div class="dpad">
+      <button class="dpad-btn up" data-dir="up" aria-label="Move up">▲</button>
+      <button class="dpad-btn left" data-dir="left" aria-label="Move left">◀</button>
+      <button class="dpad-btn right" data-dir="right" aria-label="Move right">▶</button>
+      <button class="dpad-btn down" data-dir="down" aria-label="Move down">▼</button>
+    </div>
+    <div class="action-buttons">
+      <button class="action-btn" id="btn-interact">✋<span>Use</span></button>
+    </div>
+  </section>
+
+  <footer class="footer-hint">
+    Arrow keys / WASD to move · Space to interact · Esc to pause · R to restart
+  </footer>
+</main>
+
+<script src="js/storage.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/collision.js"></script>
+<script src="js/collectibles.js"></script>
+<script src="js/traps.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/player.js"></script>
+<script src="js/map.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

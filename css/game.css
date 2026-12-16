@@ -1,0 +1,147 @@
+/* Jungle Treasure Quest — HUD, stage, canvas and touch controls */
+
+/* ---------- HUD ---------- */
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(180deg, rgba(38, 52, 32, .95), rgba(24, 36, 22, .95));
+  border: 2px solid #8a6238;
+  border-radius: 13px;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+}
+#hud-level { font-weight: bold; color: #ffd75e; letter-spacing: .3px; }
+.hud-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 1.08rem;
+  font-weight: bold;
+}
+#hud-diamonds.ready { color: #54ffb0; text-shadow: 0 0 10px rgba(84, 255, 176, .7); }
+.hud-actions { display: flex; gap: 7px; }
+
+/* ---------- Stage ---------- */
+.stage {
+  position: relative;
+  border: 3px solid #8a6238;
+  outline: 2px solid #543d20;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .55);
+  background: #12291a;
+  line-height: 0;
+}
+canvas#game {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 15 / 11;
+  display: block;
+  touch-action: none;
+}
+
+/* ---------- Level banner & toast ---------- */
+#level-banner {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  text-align: center;
+  background: rgba(10, 22, 14, .88);
+  border: 2px solid #ffd75e;
+  border-radius: 13px;
+  padding: 12px 26px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease, transform .35s ease;
+  z-index: 15;
+  max-width: 92%;
+  line-height: 1.35;
+}
+#level-banner.visible { opacity: 1; transform: translate(-50%, 0); }
+#banner-title {
+  font-size: clamp(1.15rem, 4vw, 1.6rem);
+  font-weight: bold;
+  color: #ffd75e;
+  letter-spacing: 1px;
+}
+#banner-subtitle { color: #e8dfc4; font-size: clamp(.85rem, 3vw, 1rem); margin-top: 3px; }
+
+#toast {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translate(-50%, 8px);
+  background: rgba(10, 22, 14, .92);
+  border: 2px solid #6e8a52;
+  color: #f3ead2;
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-weight: bold;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+  z-index: 16;
+  max-width: 94%;
+  text-align: center;
+  line-height: 1.3;
+}
+#toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Touch controls ---------- */
+.touch-controls {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px 0;
+}
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 58px);
+  grid-template-rows: repeat(3, 58px);
+  gap: 5px;
+}
+.dpad-btn {
+  font-size: 1.25rem;
+  border-radius: 13px;
+  border: 2px solid #6e8a52;
+  border-bottom: 4px solid #24331b;
+  background: linear-gradient(180deg, #4a5d3a, #37482b);
+  color: #f3ead2;
+  cursor: pointer;
+  touch-action: none;
+}
+.dpad-btn:active { background: linear-gradient(180deg, #e8a13a, #c97b1d); color: #2e1d05; }
+.dpad-btn.up { grid-column: 2; grid-row: 1; }
+.dpad-btn.left { grid-column: 1; grid-row: 2; }
+.dpad-btn.right { grid-column: 3; grid-row: 2; }
+.dpad-btn.down { grid-column: 2; grid-row: 3; }
+
+.action-btn {
+  width: 84px; height: 84px;
+  border-radius: 50%;
+  border: 2px solid #ffd75e;
+  border-bottom: 5px solid #8a5410;
+  background: linear-gradient(180deg, #e8a13a, #c97b1d);
+  color: #2e1d05;
+  font-size: 1.7rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+.action-btn span { font-size: .8rem; }
+.action-btn:active { transform: translateY(2px); }
+
+@media (pointer: coarse), (max-width: 760px) {
+  .touch-controls { display: flex; }
+}
+@media (max-width: 560px) {
+  .hud-stats { gap: 10px; font-size: .98rem; }
+  #hud-level { font-size: .92rem; }
+  .dpad { grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); }
+}

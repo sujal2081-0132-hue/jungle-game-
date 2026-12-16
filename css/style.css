@@ -1,0 +1,206 @@
+/* Jungle Treasure Quest — page, menus and panels */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% -10%, #2e6b3e 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 110%, #14506e 0%, transparent 50%),
+    linear-gradient(180deg, #12291a 0%, #0b1a12 60%, #07120c 100%);
+  min-height: 100vh;
+  color: #f3ead2;
+  display: flex;
+  justify-content: center;
+  padding: 14px 10px 22px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.game-shell {
+  width: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  font-family: inherit;
+  font-size: 1.02rem;
+  font-weight: bold;
+  color: #f3ead2;
+  background: linear-gradient(180deg, #4a5d3a, #37482b);
+  border: 2px solid #6e8a52;
+  border-bottom: 4px solid #24331b;
+  border-radius: 10px;
+  padding: 11px 18px;
+  cursor: pointer;
+  transition: transform .06s ease, filter .12s ease;
+  min-width: 230px;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.15); }
+.btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary {
+  background: linear-gradient(180deg, #e8a13a, #c97b1d);
+  border-color: #ffd75e;
+  border-bottom-color: #8a5410;
+  color: #2e1d05;
+  font-size: 1.12rem;
+}
+.btn.danger {
+  background: linear-gradient(180deg, #8a3a3a, #6b2a2a);
+  border-color: #b05a5a;
+  border-bottom-color: #451b1b;
+  min-width: 110px;
+}
+.btn.toggle { min-width: 110px; }
+.btn.back-btn { min-width: 160px; margin-top: 14px; }
+
+.icon-btn {
+  font-size: 1.05rem;
+  width: 38px; height: 38px;
+  border-radius: 9px;
+  border: 2px solid #6e8a52;
+  border-bottom: 3px solid #24331b;
+  background: linear-gradient(180deg, #4a5d3a, #37482b);
+  color: #f3ead2;
+  cursor: pointer;
+}
+.icon-btn:hover { filter: brightness(1.15); }
+.icon-btn:active { transform: translateY(1px); }
+
+/* ---------- Overlays & panels ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 14, 9, .72);
+  backdrop-filter: blur(2px);
+  z-index: 20;
+  padding: 12px;
+  overflow-y: auto;
+}
+.overlay.visible { display: flex; }
+
+.panel {
+  background: linear-gradient(180deg, rgba(38, 52, 32, .97), rgba(24, 36, 22, .97));
+  border: 3px solid #8a6238;
+  outline: 2px solid #543d20;
+  border-radius: 16px;
+  padding: 22px 26px;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .6);
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+}
+.panel h2 {
+  font-size: 1.7rem;
+  letter-spacing: 1px;
+  color: #ffd75e;
+  text-shadow: 2px 2px 0 #543d20;
+  margin-bottom: 16px;
+}
+.wide-panel { width: min(640px, 100%); }
+
+.menu-gem {
+  font-size: 2.6rem;
+  animation: gem-bob 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgba(84, 224, 255, .45));
+}
+@keyframes gem-bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+
+.game-title {
+  font-size: clamp(1.9rem, 6.5vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: 2px;
+  color: #ffd75e;
+  text-shadow: 3px 3px 0 #7a4a10, 6px 6px 0 rgba(0, 0, 0, .45);
+  margin: 4px 0 10px;
+}
+.menu-tagline { color: #cfd8b8; margin-bottom: 18px; line-height: 1.45; }
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+.menu-progress { margin-top: 16px; color: #9db38a; font-size: .92rem; }
+.complete-stats { color: #e8dfc4; line-height: 1.6; margin-bottom: 18px; font-size: 1.05rem; }
+
+/* ---------- Level select ---------- */
+#level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  text-align: left;
+}
+.world-heading {
+  grid-column: 1 / -1;
+  color: #ffd75e;
+  font-size: 1.02rem;
+  letter-spacing: .5px;
+  margin-top: 8px;
+  border-bottom: 2px solid rgba(255, 215, 94, .3);
+  padding-bottom: 4px;
+}
+.level-btn {
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 2px solid #6e8a52;
+  border-bottom: 4px solid #24331b;
+  background: linear-gradient(180deg, #42563a, #31452a);
+  color: #f3ead2;
+  cursor: pointer;
+  text-align: left;
+}
+.level-btn:hover:not(:disabled) { filter: brightness(1.18); }
+.level-btn.done { border-color: #ffd75e; }
+.level-btn.locked { opacity: .5; cursor: not-allowed; filter: grayscale(.6); }
+.level-num { font-size: 1.35rem; font-weight: bold; color: #ffd75e; }
+.level-name { font-weight: bold; }
+.level-meta { font-size: .85rem; color: #b9c9a4; }
+
+/* ---------- How to play / settings ---------- */
+.how-panel { text-align: left; }
+.how-panel h2 { text-align: center; }
+.how-grid { display: grid; gap: 11px; line-height: 1.5; color: #e8dfc4; }
+.how-panel .back-btn { display: block; margin-left: auto; margin-right: auto; }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  padding: 9px 2px;
+  font-size: 1.05rem;
+  min-width: min(380px, 80vw);
+}
+
+.footer-hint {
+  text-align: center;
+  color: #7e9470;
+  font-size: .88rem;
+}
+@media (max-width: 640px) {
+  .footer-hint { display: none; }
+  .panel { padding: 16px 14px; }
+  .btn { min-width: min(230px, 78vw); }
+}
+
+/* On small screens menus take the full screen so every button is reachable */
+@media (max-width: 640px) {
+  .overlay { position: fixed; inset: 0; z-index: 50; }
+  .panel { max-height: 94vh; }
+}
